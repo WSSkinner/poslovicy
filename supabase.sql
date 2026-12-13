@@ -15,6 +15,9 @@ create table if not exists public.champions (
 
 alter table public.champions enable row level security;
 
+-- Права для публичного ключа (в новых проектах Supabase не выдаются автоматически).
+grant select, insert on public.champions to anon;
+
 -- Читать таблицу могут все.
 create policy "champions read" on public.champions
   for select to anon using (true);
