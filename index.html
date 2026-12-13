@@ -1,8 +1,10 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-theme="dark">
 <head>
 <meta charset="utf-8">
+<script>try{var t=localStorage.getItem("posl_theme");if(t==="light")document.documentElement.dataset.theme="light"}catch(e){}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#141416">
 <title>Пословицы с продолжением</title>
 <meta name="description" content="Викторина по русским пословицам и их малоизвестным продолжениям. Игрок собирает пословицу, выбирая продолжение, или угадывает её смысл из четырёх вариантов; можно играть одному или вдвоём по очереди со счётом. Сдержанное светло-серое или тёмное оформление, крупные кнопки ответов, итоговая таблица и словарик всех пословиц.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -30,6 +32,7 @@ header h1{font-size:clamp(20px,3.4vw,26px);font-weight:800}
 header p{margin:2px 0 0;color:var(--soft);font-size:14px}
 .nav{display:flex;padding:4px;gap:4px;background:var(--sub);border:1px solid var(--line);border-radius:14px}
 .nav button{background:none;padding:0 14px;min-height:38px;border-radius:10px;color:var(--soft);font-weight:500}
+.themebtn{width:44px;background:var(--sub);border:1px solid var(--line);font-size:18px;color:var(--ink)}
 .nav button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 </style>
 <header>
@@ -38,10 +41,13 @@ header p{margin:2px 0 0;color:var(--soft);font-size:14px}
       <h1>Пословицы с продолжением</h1>
       <p>«Дело мастера боится…» — а что дальше?</p>
     </div>
+    <div class="row" style="gap:8px">
+    <button id="theme" class="themebtn" aria-label="Переключить тему"></button>
     <div class="nav">
       <button id="navGame" aria-pressed="true">Игра</button>
       <button id="navChamps" aria-pressed="false">Чемпионы</button>
       <button id="navList" aria-pressed="false">Все пословицы</button>
+    </div>
     </div>
   </div>
 </header>
@@ -438,6 +444,8 @@ function nav(v){
   $("navGame").setAttribute("aria-pressed",v==="game");$("navList").setAttribute("aria-pressed",v==="list");$("navChamps").setAttribute("aria-pressed",v==="champs");
   if(v==="list"){renderList();show("list")}else if(v==="champs"){renderBoard();sbLoad();show("champs")}else show(G?"game":"setup");
 }
+const thb=$("theme"),setTh=()=>{const d=document.documentElement.dataset.theme!=="light";thb.textContent=d?"☀":"☾";thb.title=d?"Светлая тема":"Тёмная тема"};
+thb.onclick=()=>{const h=document.documentElement;h.dataset.theme=h.dataset.theme==="light"?"dark":"light";store.set("theme",h.dataset.theme);setTh()};setTh();
 $("navGame").onclick=()=>nav("game");$("navList").onclick=()=>nav("list");$("navChamps").onclick=()=>nav("champs");
 document.addEventListener("keydown",e=>{
   if($("game").classList.contains("hidden")||e.target.tagName==="INPUT")return;
