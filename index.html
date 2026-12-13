@@ -412,7 +412,7 @@ function renderBoard(){
 $("segBoard").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;board=b.dataset.v;store.set("board",board);renderBoard()});
 /* Общая таблица в Supabase. Пустые значения — таблица хранится только в этом браузере. */
 const SB_URL="",SB_KEY="";
-const sbOn=!!(SB_URL&&SB_KEY),sbH={apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json"};
+const sbOn=!!(SB_URL&&SB_KEY),sbH={apikey:SB_KEY,"Content-Type":"application/json",...(SB_KEY.startsWith("eyJ")?{Authorization:"Bearer "+SB_KEY}:{})};
 async function sbLoad(){
   if(!sbOn)return;
   try{

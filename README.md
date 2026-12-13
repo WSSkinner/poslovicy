@@ -10,7 +10,7 @@
 
 1. Создать бесплатный проект на supabase.com.
 2. Выполнить `supabase.sql` в SQL Editor.
-3. В Project Settings → API скопировать Project URL и ключ `anon public`.
+3. В Project Settings → API скопировать Project URL и ключ `publishable` (или старый `anon public`).
 4. Вписать их в `index.html` в строку `const SB_URL="",SB_KEY="";`.
 
-Ключ `anon` публичный по замыслу Supabase: доступ ограничивают правила в `supabase.sql` (читать и добавлять можно, менять и удалять — нельзя).
+Этот ключ публичный по замыслу Supabase: доступ ограничивают правила в `supabase.sql` (читать и добавлять можно, менять и удалять — нельзя).
