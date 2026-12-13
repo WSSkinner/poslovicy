@@ -411,7 +411,7 @@ function renderBoard(){
 }
 $("segBoard").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;board=b.dataset.v;store.set("board",board);renderBoard()});
 /* Общая таблица в Supabase. Пустые значения — таблица хранится только в этом браузере. */
-const SB_URL="",SB_KEY="";
+const SB_URL="https://nnwxyqlbsosnnmwdbzgz.supabase.co",SB_KEY="sb_publishable_YrEGu04R--B8HDm4hKnZ8g_ZFyftvSe";
 const sbOn=!!(SB_URL&&SB_KEY),sbH={apikey:SB_KEY,"Content-Type":"application/json",...(SB_KEY.startsWith("eyJ")?{Authorization:"Bearer "+SB_KEY}:{})};
 async function sbLoad(){
   if(!sbOn)return;
