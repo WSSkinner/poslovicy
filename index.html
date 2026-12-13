@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Пословицы с продолжением</title>
+<meta name="description" content="Викторина по русским пословицам и их малоизвестным продолжениям. Игрок собирает пословицу, выбирая продолжение, или угадывает её смысл из четырёх вариантов; можно играть одному или вдвоём по очереди со счётом. Сдержанное светло-серое или тёмное оформление, крупные кнопки ответов, итоговая таблица и словарик всех пословиц.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f4f5,#141416);--card:light-dark(#fff,#1e1e21);--sub:light-dark(#f4f4f5,#26262a);--ink:light-dark(#18181b,#f4f4f5);--soft:light-dark(#71717a,#a1a1aa);--line:light-dark(#e4e4e7,#323238);--strong:light-dark(#18181b,#f4f4f5);--on:light-dark(#fff,#18181b);--p0:light-dark(#3f3f46,#d4d4d8);--p1:light-dark(#e5484d,#ff6369);--ok:light-dark(#16a34a,#4ade80);--bad:light-dark(#dc2626,#f87171)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Onest,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:700;letter-spacing:-.02em;line-height:1.1;margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px}
+:focus-visible{outline:2px solid var(--strong);outline-offset:2px}
+.wrap{max-width:960px;margin-inline:auto;padding-inline:16px}
+.hidden{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding-block:14px}
+header h1{font-size:clamp(20px,3.4vw,26px);font-weight:800}
+header p{margin:2px 0 0;color:var(--soft);font-size:14px}
+.nav{display:flex;padding:4px;gap:4px;background:var(--sub);border:1px solid var(--line);border-radius:14px}
+.nav button{background:none;padding:0 14px;min-height:38px;border-radius:10px;color:var(--soft);font-weight:500}
+.nav button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+</style>
+<header>
+  <div class="wrap">
+    <div>
+      <h1>Пословицы с продолжением</h1>
+      <p>«Дело мастера боится…» — а что дальше?</p>
+    </div>
+    <div class="nav">
+      <button id="navGame" aria-pressed="true">Игра</button>
+      <button id="navChamps" aria-pressed="false">Чемпионы</button>
+      <button id="navList" aria-pressed="false">Все пословицы</button>
+    </div>
+  </div>
+</header>
+
+<style>
+main.wrap{padding-block:32px 48px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,4vw,32px);box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px -12px rgba(0,0,0,.12)}
+.setup{display:grid;gap:24px}
+.setup h2{font-size:clamp(26px,4vw,34px)}
+.lbl{font-size:13px;font-weight:600;color:var(--soft);margin-bottom:8px;display:block}
+.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}
+.seg button{background:var(--sub);border:1px solid transparent;padding:12px 14px;text-align:left;transition:background .15s,border-color .15s}
+.seg button:hover{border-color:var(--line)}
+.seg button b{display:block;font-size:16px;font-weight:600}
+.seg button span{font-size:13px;color:var(--soft)}
+.seg button[aria-pressed=true]{background:var(--strong);color:var(--on)}
+.seg button[aria-pressed=true] span{color:inherit;opacity:.7}
+.names{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.names input{width:100%;font-size:16px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--sub);min-height:46px}
+.names input:focus{outline:none;border-color:var(--strong);background:var(--card)}
+.go{background:var(--strong);color:var(--on);font-weight:600;font-size:17px;padding:0 26px;min-height:52px}
+.go:hover{opacity:.9}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.note{font-size:14px;color:var(--soft)}
+</style>
+<main class="wrap">
+<section id="setup" class="card setup">
+  <h2>Новая игра</h2>
+  <div>
+    <span class="lbl">Что делаем</span>
+    <div class="seg" id="segMode">
+      <button data-v="build"><b>Собери пословицу</b><span>Выбери продолжение к началу</span></button>
+      <button data-v="mean"><b>Угадай значение</b><span>Что значит полная пословица</span></button>
+      <button data-v="mix"><b>Вперемешку</b><span>Оба вида вопросов</span></button>
+    </div>
+  </div>
+  <div>
+    <span class="lbl">Игроки</span>
+    <div class="seg" id="segPlayers">
+      <button data-v="1"><b>Один</b><span>Набери как можно больше очков</span></button>
+      <button data-v="2"><b>Двое — дуэль</b><span>Отвечаете по очереди</span></button>
+    </div>
+  </div>
+  <div class="names" id="names">
+    <input id="n1" maxlength="20" placeholder="Игрок 1" aria-label="Имя первого игрока">
+    <input id="n2" maxlength="20" placeholder="Игрок 2" aria-label="Имя второго игрока">
+  </div>
+  <div>
+    <span class="lbl">Вопросов каждому</span>
+    <div class="seg" id="segRounds">
+      <button data-v="5"><b>5</b><span>Быстро</span></button>
+      <button data-v="10"><b>10</b><span>Обычно</span></button>
+      <button data-v="20"><b>20</b><span>Долго</span></button>
+    </div>
+  </div>
+  <div>
+    <span class="lbl">Время на ответ</span>
+    <div class="seg" id="segTimer">
+      <button data-v="0"><b>Без таймера</b><span>Думай спокойно</span></button>
+      <button data-v="20"><b>20 секунд</b><span>Не успел — ответ не засчитан</span></button>
+      <button data-v="10"><b>10 секунд</b><span>Для знатоков · в таблицу чемпионов</span></button>
+    </div>
+  </div>
+  <div class="row">
+    <button class="go" id="start">Начать игру</button>
+    <span class="note" id="cnt"></span>
+  </div>
+</section>
+
+<style>
+.score{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.pl{flex:1 1 180px;display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:16px;border:1px solid var(--line);background:var(--card);font-weight:500;transition:border-color .2s}
+.pl b{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
+.pl span{flex:1}
+.pl.p0{--c:var(--p0)}.pl.p1{--c:var(--p1)}
+.pl::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c);flex:none;opacity:.35}
+.pl.on{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c)}
+.pl.on::before{opacity:1}
+.meta{display:flex;justify-content:space-between;gap:10px;color:var(--soft);font-size:14px;margin-bottom:12px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.tbar{height:4px;border-radius:4px;background:var(--sub);overflow:hidden;margin-bottom:18px}
+.tbar i{display:block;height:100%;background:var(--strong);width:100%}
+.ask{font-size:14px;font-weight:600;color:var(--turn,var(--soft));margin:0 0 8px}
+.q{font-size:clamp(24px,4.2vw,36px);font-weight:700;letter-spacing:-.02em;line-height:1.2;margin:0 0 24px}
+.q em{font-style:normal;color:var(--soft)}
+.opts{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:640px){.opts{grid-template-columns:1fr 1fr}}
+.opts button{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:14px 16px;background:var(--sub);border:1px solid transparent;font-size:16px;min-height:62px;transition:border-color .15s,background .15s,transform .1s}
+.opts button:hover:not(:disabled){border-color:var(--soft);background:var(--card)}
+.opts button:active:not(:disabled){transform:scale(.99)}
+.opts button kbd{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);font:600 13px Onest,sans-serif;color:var(--soft)}
+.opts button.right{border-color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok);background:color-mix(in srgb,var(--ok) 22%,var(--card))}
+.opts button.right kbd{background:var(--ok);border-color:var(--ok);color:#fff}
+.opts button.wrong{border-color:var(--bad);box-shadow:inset 0 0 0 1px var(--bad);background:color-mix(in srgb,var(--bad) 22%,var(--card))}
+.opts button.wrong kbd{background:var(--bad);border-color:var(--bad);color:#fff}
+.opts button:disabled:not(.right):not(.wrong){opacity:.55}
+.opts button:disabled{cursor:default}
+.res{margin-top:18px;padding:16px 18px;border-radius:14px;background:var(--sub)}
+.res h3{margin:0 0 6px;font-size:17px}
+.res .full{font-size:18px;font-weight:600;margin:0 0 8px}
+.res p{margin:4px 0}
+.next{margin-top:16px;background:var(--strong);color:var(--on);font-weight:600;padding:0 24px;min-height:48px}
+.handoff{font-size:14px;color:var(--soft);margin-left:12px}
+</style>
+<section id="game" class="hidden">
+  <div class="score" id="score"></div>
+  <div class="card">
+    <div class="meta"><span id="prog"></span><span id="tleft"></span></div>
+    <div class="tbar hidden" id="tbar"><i id="tfill"></i></div>
+    <p class="ask" id="ask"></p>
+    <p class="q" id="q"></p>
+    <div class="opts" id="opts"></div>
+    <div id="res" class="res hidden" aria-live="polite"></div>
+    <div id="nextRow" class="hidden"><button class="next" id="next">Дальше</button><span class="handoff" id="handoff"></span></div>
+  </div>
+  <p class="note" style="margin:14px 0 0">Клавиши: 1–4 — ответ, Enter — дальше. <button id="quit" style="background:none;color:var(--soft);text-decoration:underline;min-height:0;padding:0">Закончить игру</button></p>
+</section>
+
+<style>
+.end h2{font-size:clamp(28px,5vw,40px);margin-bottom:6px}
+.end h3{font-size:17px;margin-top:20px}
+.end .big{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:18px 0}
+.end .big div{padding:16px 18px;border-radius:14px;background:var(--sub);color:var(--soft)}
+.end .big b{display:block;font-size:42px;line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums}
+.end .big .p1 b{color:var(--p1)}
+.mist{margin:8px 0 0;padding-left:20px}
+.mist li{margin:8px 0}
+.mist small{color:var(--soft);display:block;font-size:14px}
+</style>
+<section id="end" class="card end hidden"></section>
+
+<style>
+.list h2{font-size:clamp(24px,4vw,32px);margin-bottom:14px}
+.list input{width:100%;max-width:420px;font-size:16px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--sub);min-height:46px;margin-bottom:10px}
+.list input:focus{outline:none;border-color:var(--strong);background:var(--card)}
+.list details{border-top:1px solid var(--line);padding:12px 0}
+.list summary{cursor:pointer;font-weight:500;min-height:28px}
+.list summary b{font-weight:500;color:var(--soft)}
+.list details p{margin:6px 0 0 18px;font-size:15px}
+.list details p span{color:var(--soft)}
+</style>
+<style>
+.champs h2{font-size:clamp(24px,4vw,32px);margin-bottom:6px}
+.champs .seg{margin:16px 0 18px;grid-template-columns:repeat(3,minmax(0,1fr));max-width:420px}
+.champs .seg button{text-align:center;padding:8px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-size:13px;font-weight:600;color:var(--soft);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:12px 10px;border-bottom:1px solid var(--line)}
+td.pos{width:56px}
+.rk{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--sub);font-weight:700;font-size:14px}
+tr.t1 .rk{background:var(--strong);color:var(--on)}
+tr.t2 .rk{background:var(--soft);color:var(--on)}
+tr.t3 .rk{background:var(--line)}
+tr.t1 td{font-weight:600}
+tr.me td{background:color-mix(in srgb,var(--p1) 10%,transparent)}
+.empty{padding:28px 0;text-align:center;color:var(--soft)}
+@media(max-width:600px){th:nth-child(n+5),td:nth-child(n+5){display:none}td,th{padding-inline:6px}td.pos{width:40px}}
+.gotrank{margin:14px 0 0;padding:12px 16px;border-radius:12px;background:var(--sub)}
+</style>
+<section id="champs" class="card champs hidden">
+  <h2>Таблица чемпионов</h2>
+  <p class="note" style="margin:0">Режим для знатоков: 10 секунд на ответ, игра до конца. Сначала больше очков, при равенстве — быстрее среднее время.</p>
+  <div class="seg" id="segBoard">
+    <button data-v="5"><b>5 вопросов</b></button>
+    <button data-v="10"><b>10 вопросов</b></button>
+    <button data-v="20"><b>20 вопросов</b></button>
+  </div>
+  <table><thead><tr><th>Место</th><th>Игрок</th><th>Очки</th><th>Ср. время</th><th>Режим</th><th>Дата</th></tr></thead><tbody id="board"></tbody></table>
+  <p class="note" id="boardSrc" style="margin-top:14px"></p>
+</section>
+
+<section id="list" class="card list hidden">
+  <h2>Все пословицы</h2>
+  <input id="search" type="search" placeholder="Поиск по словам…" aria-label="Поиск пословицы">
+  <div id="items"></div>
+</section>
+</main>
+
+<script>
+{
+const P=[
+["Всяк правды ищет","да не всяк её творит","Все хотят, чтобы было по правде","Правды хотят все, а поступать честно готовы немногие"],
+["Горбатого могила исправит","а упрямого — дубина","Врождённый недостаток уже не исправить","Природу не переделаешь, а упрямство можно выбить строгостью"],
+["Семеро одного обедать не ждут","а смелый и один ест","Из-за одного опоздавшего никто ждать не станет","Не надейся на других: смелый не боится действовать и в одиночку"],
+["Комар лошадь не повалит","пока медведь не подсобит","Слабому сильного не одолеть","Слабый одолеет сильного, если ему поможет кто-то ещё сильнее"],
+["Кто старое помянет — тому глаз вон","а кто забудет — тому оба","Не припоминай старые обиды","Обиды прощай, но уроки прошлого не забывай"],
+["Дело мастера боится","а иной мастер — дела","Умелый человек справится с любой работой","Не всякий, кто зовёт себя мастером, умеет делать дело"],
+["Живём — хлеб жуём","а иногда и подсаливаем","Живём скромно, без особых радостей","Жизнь бывает скромной, но радости в ней тоже случаются"],
+["Держи голову в холоде, а ноги в тепле","живот в голоде","Думай спокойно и береги здоровье","Не переедай: сытый ленив, а умеренность бережёт здоровье"],
+["Свой глаз — алмаз","а чужой — стекло","Надёжнее всего проверить самому","Своим глазам верь, а чужим рассказам — с осторожностью"],
+["Хлопот полон рот","а перекусить нечего","Очень много дел и забот","Суеты много, а пользы никакой"],
+["От добра добра не ищут","от овса кони не рыщут","Если всё хорошо, не гонись за лучшим","Довольствуйся хорошим: погонишься за лучшим — потеряешь и то, что есть"],
+["Как с гуся вода","так с тебя худоба","Ничего его не задевает","Пожелание здоровья: пусть болезнь стечёт, как вода с гуся"],
+["Первый парень на деревне","а деревня в два двора","Всеобщий любимец, лучше всех","Насмешка: хорош он только потому, что сравнить не с кем"],
+["Утро вечера мудренее","трава соломы зеленее","Утром решение найдётся легче","Отложи решение до утра — это так же верно, как то, что трава зеленее соломы"],
+["Заварил кашу","не жалей масла","Затеял хлопотное дело","Взялся за дело — не жалей для него сил и средств"],
+["Прошёл огонь, воду и медные трубы","да попал к чёрту в зубы","Пережил много тяжёлых испытаний","Пройдя все испытания, всё равно можно угодить в беду"],
+["Яблоко от яблони недалеко падает","но далеко катится","Дети похожи на родителей","Дети похожи на родителей, но со временем могут пойти своим путём"],
+["Под лежачий камень вода не течёт","а под катящийся не успевает","Ничего не делая, ничего не добьёшься","Без дела успеха нет, но и суета без передышки не помогает"],
+["Лиха беда начало","а там уж близок и конец","Труднее всего начать","Начать трудно, но и конец удачи может прийти быстро"],
+["Семь бед — один конец","восьмая беда — совсем никуда","Раз уж провинился, терять нечего","Беды можно вынести, но всему есть предел"],
+["На обиженных воду носят","а на добрых сами катаются","Обижаться невыгодно","Обиженному достаётся работа, а добрым и вовсе пользуются все"],
+["Смелого пуля боится","а труса и в кустах найдёт","Храброму везёт","Смелому везёт, а трусу прятаться бесполезно"],
+["Аппетит приходит во время еды","а жадность — во время аппетита","Чем больше получаешь, тем больше хочется","Желание растёт, а за ним приходит и жадность"],
+["Бедность не порок","а несчастье","Быть бедным не стыдно","Бедность не стыдна, но это большая беда"],
+["В здоровом теле — здоровый дух","редкая удача","Здоровье тела помогает душе","Когда здоровы и тело, и дух, — это редкое счастье"],
+["Везёт, как субботнему утопленнику","баню топить не надо","Шутка о большом невезении","Горькая шутка: «повезло» в мелочи, а беда большая"],
+["Ворон ворону глаз не выклюет","а и выклюет, да не вытащит","Свои своих не выдают","Свои своих покрывают, а поссорятся — до конца не доведут"],
+["Где тонко, там и рвётся","где толсто, там и наслаивается","Беда случается в самом слабом месте","Слабому достаются беды, а у богатого прибывает ещё больше"],
+["Гол как сокол","а остёр как топор","Совсем бедный, ничего нет","Денег нет, зато ум острый"],
+["Голод не тётка","пирожка не поднесёт","Голод заставит действовать","Голод не пожалеет: о еде придётся позаботиться самому"],
+["Губа не дура, язык не лопата","знают, что горько, что сладко","Знает толк в хорошем","Человек понимает, где хорошее, и выбирает лучшее"],
+["Два сапога пара","да оба левые","Двое очень похожи друг на друга","Двое похожи, да оба никуда не годятся"],
+["Девичий стыд — до порога","переступила и забыла","Девушка стеснительна","Стеснение быстро проходит, стоит сделать первый шаг"],
+["За битого двух небитых дают","да не больно-то берут","Опыт ценнее всего","Опытного хвалят, но брать его на деле не спешат"],
+["За двумя зайцами погонишься","ни одного кабана не поймаешь","Нельзя гнаться за двумя целями сразу","Шутка: хватаешься за всё сразу — не получишь ничего, да ещё и цель перепутаешь"],
+["Зайца ноги носят","волка зубы кормят, лису хвост бережёт","Заяц спасается бегством","У каждого своя сила, которая его выручает"],
+["На чужой каравай рот не разевай","пораньше вставай да свой затевай","Не зарься на чужое","Не жди чужого — трудись и добывай своё"],
+["Не всё коту масленица","будет и пост","Не всегда будет праздник","Хорошее время обязательно сменится трудным"],
+["Не печалится дятел, что петь не может","его и так весь лес слышит","Не всем дан один и тот же талант","Каждый ценен своим умением, даже если не умеет того, что другие"],
+["Ни рыба ни мясо","ни кафтан ни ряса","Ничем не примечательный","Человек без своего лица — ни то ни сё"],
+["Новая метла по-новому метёт","а как сломается — под лавкой валяется","Новый начальник наводит свои порядки","Новичок рьяно берётся за дело, но запал быстро проходит"],
+["Один в поле не воин","а путник","Одному не справиться","Шутка: один в поле — просто путешественник, воевать ему незачем"],
+["От работы кони дохнут","а люди — крепнут","Отговорка, чтобы не работать","Работа человека только закаляет"],
+["Палка о двух концах","туда и сюда бьёт","У дела есть и плюсы, и минусы","Поступок может ударить и по тому, кто его совершил"],
+["Повторенье — мать ученья","и прибежище для лентяев","Чтобы запомнить, надо повторять","Повторять полезно, но лентяй только повторяет и не узнаёт нового"],
+["Пьяному море по колено","а лужа — по уши","Пьяный ничего не боится","Пьяному всё нипочём, а сам тонет в луже"],
+["Пыль столбом, дым коромыслом","а изба не топлена, не метена","Шум, суета, веселье","Шума и суеты много, а дела не сделаны"],
+["Работа не волк, в лес не убежит","потому её, окаянную, делать и надо","Работа подождёт","Работа никуда не денется — значит, её всё равно придётся сделать"],
+["Расти большой, да не будь лапшой","тянись верстой, да не будь простой","Пожелание ребёнку вырасти","Расти, но будь крепким и смекалистым, а не мямлей и простаком"],
+["С пчелой поладишь — медку достанешь","с жуком свяжешься — в навозе окажешься","С хорошим человеком дружить полезно","Хорошие друзья — к добру, плохие — к беде"],
+["Собаку съели","хвостом подавились","Стали опытными в деле","Справились с большим делом, а на мелочи споткнулись"],
+["Старость не радость","сядешь — не встанешь, побежишь — не остановишься","В старости тяжело","Шутка о старости: всё даётся с трудом"],
+["Старый конь борозды не испортит","да и глубоко не вспашет","Опытный работу не испортит","Опытный не подведёт, но и сил у него уже меньше"],
+["Хлеб на стол — и стол престол","а хлеба ни куска — и стол доска","Хлеб — главное богатство","Где есть еда, там праздник, а без неё и стол пустой"],
+["Тише едешь — дальше будешь","от того места, куда едешь","Не спеши, делай аккуратно","Шутка: будешь слишком медлить — так и не доедешь до цели"],
+["Язык мой — враг мой","прежде ума глаголет","Болтливость вредит","Язык говорит раньше, чем подумает голова"],
+["Шито-крыто","а узелок-то тут","Всё тайно, никто не узнает","Как ни прячь, а следы всё равно останутся"],
+["Чудеса в решете","дыр много, а выскочить некуда","Что-то удивительное, необъяснимое","Выходов вроде много, а выбраться не получается"],
+["Ума палата","да ключ потерян","Очень умный человек","Ума много, да пользоваться им он не умеет"],
+["Ударили по одной щеке — подставь другую","но не позволь себя ударить","На зло отвечай добром","Будь добрым, но не позволяй себя обижать"],
+["У страха глаза велики","да ничего не видят","От страха опасность кажется больше","Испуганный преувеличивает опасность и не замечает главного"],
+["Собака на сене","лежит, сама не ест и скотине не даёт","Тот, кто не уступает другим ненужное ему самому","Сам не пользуется и другим не даёт"],
+["Рука руку моет","да обе свербят","Люди помогают друг другу","Покрывают друг друга в нечестных делах, и обоим всё мало"],
+["Рыбак рыбака видит издалека","потому стороной и обходит","Похожие люди быстро узнают друг друга","Похожие узнают друг друга — и потому избегают соперника"],
+["Дорога ложка к обеду","а там хоть под лавку","Вещь ценна, когда нужна вовремя","Вещь нужна, пока полезна, а потом о ней забывают"],
+["Двое третьего ждут","а семеро одного не ждут","Немногим не трудно подождать опоздавшего","Маленькая компания подождёт, а большая из-за одного не задержится"],
+["Век живи — век учись","дураком помрёшь","Учиться нужно всю жизнь","Шутка: сколько ни учись, всего всё равно не узнаешь"],
+["Простота хуже воровства","если она не от ума, а от заумья","Наивность может навредить","Вредна не простота, а показная «умность»"],
+["Свято место пусто не бывает","а пусто место свято не бывает","Хорошее место быстро займут","Если место пустует, значит, оно никому не нужно"],
+["Дуракам закон не писан","если писан — то не читан, если читан — то не понят, если понят — то не так","Глупый не соблюдает правил","Глупый всегда найдёт, как понять правило неправильно"]
+];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const full=p=>p[0]+(/[—,]$/.test(p[0])?" ":", ")+p[1];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const store={get(k,d){try{const v=localStorage.getItem("posl_"+k);return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem("posl_"+k,v)}catch(e){}}};
+
+const cfg={mode:store.get("mode","build"),players:store.get("players","1"),rounds:store.get("rounds","10"),timer:store.get("timer","0")};
+$("n1").value=store.get("n1","");$("n2").value=store.get("n2","");
+function seg(id,key){
+  const el=$(id),sync=()=>{for(const b of el.children)b.setAttribute("aria-pressed",b.dataset.v===cfg[key]);upd()};
+  el.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;cfg[key]=b.dataset.v;store.set(key,b.dataset.v);sync()});
+  sync();
+}
+function upd(){
+  $("n2").classList.toggle("hidden",cfg.players!=="2");
+  $("n1").placeholder=cfg.players==="2"?"Игрок 1":"Ваше имя";
+  $("cnt").textContent="В игре "+P.length+" пословиц";
+}
+seg("segMode","mode");seg("segPlayers","players");seg("segRounds","rounds");seg("segTimer","timer");
+
+let G=null,tick=null;
+function show(id){for(const s of["setup","game","end","list","champs"])$(s).classList.toggle("hidden",s!==id)}
+function makeQ(i){
+  const p=P[i],type=cfg.mode==="mix"?(Math.random()<.5?"build":"mean"):cfg.mode,k=type==="build"?1:3;
+  const others=shuf(P.filter((x,j)=>j!==i&&x[k]!==p[k])).slice(0,3).map(x=>x[k]);
+  const opts=shuf([p[k],...others]);
+  return{i,type,opts,ans:opts.indexOf(p[k])};
+}
+function start(){
+  const n=+cfg.players,r=+cfg.rounds;
+  store.set("n1",$("n1").value);store.set("n2",$("n2").value);
+  const names=[$("n1").value.trim()||(n===2?"Игрок 1":"Вы"),$("n2").value.trim()||"Игрок 2"].slice(0,n);
+  let order=[];while(order.length<n*r)order=order.concat(shuf(P.map((_,i)=>i)));
+  G={pl:names.map(name=>({name,score:0,n:0,ms:0,miss:[]})),qs:order.slice(0,n*r).map(makeQ),k:0,done:false};
+  show("game");ask();
+}
+function cur(){return G.pl[G.k%G.pl.length]}
+function renderScore(){
+  $("score").innerHTML=G.pl.map((p,i)=>`<div class="pl p${i}${G.pl.length>1&&i===G.k%G.pl.length?" on":""}"><span>${esc(p.name)}</span><b>${p.score}</b></div>`).join("");
+}
+function ask(){
+  const q=G.qs[G.k],p=P[q.i],n=G.pl.length,pi=G.k%n;
+  G.done=false;G.t0=Date.now();renderScore();
+  document.documentElement.style.setProperty("--turn",pi===1?"var(--p1)":"var(--p0)");
+  $("prog").textContent=`Вопрос ${Math.floor(G.k/n)+1} из ${G.qs.length/n}`;
+  $("ask").textContent=(n>1?cur().name+", ":"")+(q.type==="build"?"как продолжается пословица?":"что значит полная пословица?");
+  $("q").innerHTML=q.type==="build"?esc(p[0])+" <em>…</em>":"«"+esc(full(p))+"»";
+  $("opts").innerHTML=q.opts.map((o,j)=>`<button data-j="${j}"><kbd>${j+1}</kbd><span>${esc(q.type==="build"?"…"+o:o)}</span></button>`).join("");
+  $("res").classList.add("hidden");$("nextRow").classList.add("hidden");
+  startTimer();
+}
+function startTimer(){
+  clearInterval(tick);const T=+cfg.timer;
+  $("tbar").classList.toggle("hidden",!T);$("tleft").textContent="";
+  if(!T)return;
+  const t0=Date.now();
+  const f=()=>{const left=Math.max(0,T-(Date.now()-t0)/1000);$("tfill").style.width=(left/T*100)+"%";$("tleft").textContent=Math.ceil(left)+" с";if(left<=0){clearInterval(tick);answer(-1)}};
+  f();tick=setInterval(f,100);
+}
+function answer(j){
+  if(G.done)return;G.done=true;clearInterval(tick);
+  const q=G.qs[G.k],p=P[q.i],ok=j===q.ans,pl=cur();
+  pl.n++;pl.ms+=Math.min(Date.now()-G.t0,(+cfg.timer||999)*1000);if(ok)pl.score++;else pl.miss.push(q.i);
+  [...$("opts").children].forEach((b,x)=>{b.disabled=true;if(x===q.ans)b.classList.add("right");else if(x===j)b.classList.add("wrong")});
+  renderScore();
+  $("res").innerHTML=`<h3 style="color:${ok?"var(--ok)":"var(--bad)"}">${ok?"Верно!":j<0?"Время вышло":"Не угадали"}</h3>
+    <p class="full">${esc(full(p))}</p>
+    <p><span class="note">Начало обычно значит:</span> ${esc(p[2])}.</p>
+    <p><span class="note">С продолжением:</span> ${esc(p[3])}.</p>`;
+  $("res").classList.remove("hidden");
+  const last=G.k===G.qs.length-1,n=G.pl.length;
+  $("next").textContent=last?"Итоги":"Дальше";
+  $("handoff").textContent=!last&&n>1?"Следующий ход: "+G.pl[(G.k+1)%n].name:"";
+  $("nextRow").classList.remove("hidden");$("next").focus();
+}
+function next(){if(!G||!G.done)return;if(G.k<G.qs.length-1){G.k++;ask()}else finish()}
+function finish(){
+  clearInterval(tick);
+  const per=G.qs.length/G.pl.length,full10=cfg.timer==="10"&&G.pl.every(p=>p.n===per);
+  let saved=[];
+  if(full10)saved=G.pl.map(p=>saveChamp({name:p.name,score:p.score,n:per,ms:Math.round(p.ms/per),mode:cfg.mode,duel:G.pl.length>1,at:Date.now()}));
+  let head;
+  if(G.pl.length===1){const s=G.pl[0].score,r=s/Math.max(1,G.pl[0].n);head=r===1?"Без единой ошибки!":r>=.7?"Отличный результат!":r>=.4?"Неплохо!":"Есть что повторить";}
+  else{const[a,b]=G.pl;head=a.score===b.score?"Ничья!":"Победа: "+esc((a.score>b.score?a:b).name);}
+  $("end").innerHTML=`<h2>${head}</h2>
+   <div class="big">${G.pl.map((p,i)=>`<div class="p${i}"><b>${p.score} / ${p.n}</b>${esc(p.name)}</div>`).join("")}</div>
+   ${G.pl.map(p=>p.miss.length?`<h3>${G.pl.length>1?esc(p.name)+": ":""}стоит запомнить</h3><ul class="mist">${p.miss.map(i=>`<li>${esc(full(P[i]))}<small>${esc(P[i][3])}</small></li>`).join("")}</ul>`:"").join("")}
+   ${full10?`<p class="gotrank">${saved.map(e=>`${G.pl.length>1?esc(e.name)+": ":""}${rankOf(e)} место в таблице чемпионов (${per} вопросов)`).join("<br>")}</p>`:cfg.timer!=="10"?`<p class="note">Сыграйте с таймером 10 секунд, чтобы попасть в таблицу чемпионов.</p>`:""}
+   <div class="row" style="margin-top:22px"><button class="go" id="again">Ещё раз</button><button class="go" id="toSetup" style="background:var(--sub);color:var(--ink)">Настройки</button>${full10?'<button class="go" id="toChamps" style="background:var(--sub);color:var(--ink)">Чемпионы</button>':""}</div>`;
+  G=null;show("end");
+  $("again").onclick=start;$("toSetup").onclick=()=>show("setup");
+  if(full10){lastIds=saved.map(e=>e.id);board=String(per);$("toChamps").onclick=()=>nav("champs")}
+}
+/* таблица чемпионов: общая (db) или в этом браузере */
+let champs=[],db=null,lastIds=[],board=store.get("board","10");
+try{champs=JSON.parse(store.get("champs","[]"))||[]}catch(e){champs=[]}
+const MODES={build:"Собери",mean:"Значение",mix:"Вперемешку"};
+const cmp=(a,b)=>b.score-a.score||a.ms-b.ms||a.at-b.at;
+function rows(n){return champs.filter(e=>e&&e.n===+n).sort(cmp)}
+function rankOf(e){return rows(e.n).findIndex(x=>x.id===e.id)+1}
+function saveChamp(e){
+  e.id=Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+  champs.push(e);
+  if(sbOn){fetch(SB_URL+"/rest/v1/champions",{method:"POST",headers:{...sbH,Prefer:"return=minimal"},body:JSON.stringify(e)}).then(r=>{if(!r.ok)throw 0;sbLoad()}).catch(()=>{store.set("champs",JSON.stringify(champs.slice(-300)))})}
+  else store.set("champs",JSON.stringify(champs.slice(-300)));
+  return e;
+}
+function renderBoard(){
+  for(const b of $("segBoard").children)b.setAttribute("aria-pressed",b.dataset.v===board);
+  const list=rows(board).slice(0,20);
+  $("board").innerHTML=list.length?list.map((e,i)=>{
+    const d=new Date(e.at);
+    return `<tr class="${i<3?"t"+(i+1):""}${lastIds.includes(e.id)?" me":""}"><td class="pos"><span class="rk">${i+1}</span></td><td>${esc(e.name)}</td><td>${+e.score} / ${+e.n}</td><td>${(e.ms/1000).toFixed(1).replace(".",",")} с</td><td>${esc(MODES[e.mode]||"")}${e.duel?" · дуэль":""}</td><td>${d.toLocaleDateString("ru-RU")}</td></tr>`}).join("")
+   :`<tr><td colspan="6" class="empty">Пока пусто. Сыграйте ${board} вопросов с таймером 10 секунд — и станете первым.</td></tr>`;
+  $("boardSrc").textContent=db?"Таблица общая для всех игроков.":"Результаты хранятся в этом браузере.";
+}
+$("segBoard").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;board=b.dataset.v;store.set("board",board);renderBoard()});
+/* Общая таблица в Supabase. Пустые значения — таблица хранится только в этом браузере. */
+const SB_URL="",SB_KEY="";
+const sbOn=!!(SB_URL&&SB_KEY),sbH={apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json"};
+async function sbLoad(){
+  if(!sbOn)return;
+  try{
+    const r=await fetch(SB_URL+"/rest/v1/champions?select=id,name,score,n,ms,mode,duel,at&order=score.desc,ms.asc&limit=1000",{headers:sbH});
+    if(!r.ok)throw 0;
+    const remote=(await r.json()).filter(e=>e&&typeof e.score==="number");
+    const ids=new Set(remote.map(e=>e.id));
+    champs=remote.concat(champs.filter(e=>!ids.has(e.id)&&lastIds.includes(e.id)));
+    db=true;renderBoard();
+  }catch(e){db=null;renderBoard()}
+}
+sbLoad();
+function renderList(){
+  const s=$("search").value.trim().toLowerCase();
+  $("items").innerHTML=P.filter(p=>!s||p.join(" ").toLowerCase().includes(s)).map(p=>`<details><summary>${esc(p[0])} <b>— ${esc(p[1])}</b></summary><p><span>Начало:</span> ${esc(p[2])}.</p><p><span>Целиком:</span> ${esc(p[3])}.</p></details>`).join("")||'<p class="note">Ничего не нашлось.</p>';
+}
+$("start").onclick=start;
+$("next").onclick=next;
+$("opts").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!b.disabled)answer(+b.dataset.j)});
+$("quit").onclick=()=>{if(!G)return;if(!G.pl.some(p=>p.n)){G=null;clearInterval(tick);show("setup");return}finish()};
+$("search").addEventListener("input",renderList);
+function nav(v){
+  $("navGame").setAttribute("aria-pressed",v==="game");$("navList").setAttribute("aria-pressed",v==="list");$("navChamps").setAttribute("aria-pressed",v==="champs");
+  if(v==="list"){renderList();show("list")}else if(v==="champs"){renderBoard();sbLoad();show("champs")}else show(G?"game":"setup");
+}
+$("navGame").onclick=()=>nav("game");$("navList").onclick=()=>nav("list");$("navChamps").onclick=()=>nav("champs");
+document.addEventListener("keydown",e=>{
+  if($("game").classList.contains("hidden")||e.target.tagName==="INPUT")return;
+  if(/^[1-4]$/.test(e.key)&&G&&!G.done)answer(+e.key-1);
+  else if(e.key==="Enter"&&G&&G.done){e.preventDefault();next()}
+});
+}
+</script>
+</body>
+</html>
