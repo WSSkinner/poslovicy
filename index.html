@@ -2,7 +2,7 @@
 <html lang="ru" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<script>try{var t=localStorage.getItem("posl_theme");if(t==="light"||t==="color")document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>try{var t=localStorage.getItem("posl_theme");if(["light","color","winter","night"].indexOf(t)>=0)document.documentElement.dataset.theme=t}catch(e){}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#141416">
 <title>Пословицы с продолжением</title>
@@ -11,18 +11,25 @@
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f4f4f5,#141416);--card:light-dark(#fff,#1e1e21);--sub:light-dark(#f4f4f5,#26262a);--ink:light-dark(#18181b,#f4f4f5);--soft:light-dark(#71717a,#a1a1aa);--line:light-dark(#e4e4e7,#323238);--strong:light-dark(#18181b,#f4f4f5);--on:light-dark(#fff,#18181b);--p0:light-dark(#3f3f46,#d4d4d8);--p1:light-dark(#e5484d,#ff6369);--ok:light-dark(#16a34a,#4ade80);--bad:light-dark(#dc2626,#f87171)}
-:root[data-theme=light],:root[data-theme=color]{color-scheme:light}
-:root[data-theme=color]{--bg:#cfe9f6;--sub:#eef5f9;--line:#d6e4ec}
+:root[data-theme=light],:root[data-theme=color],:root[data-theme=winter]{color-scheme:light}:root[data-theme=dark],:root[data-theme=night]{color-scheme:dark}
+:root[data-theme=color]{--bg:#cfe9f6;--sub:#eef5f9;--line:#d6e4ec;--sky:#cfe9f6;--sun:#ffd66b;--h1:#a8d98f;--h2:#86c46f;--cl:#fff}
+:root[data-theme=winter]{--bg:#d9e6f2;--sub:#eef3f8;--line:#d5e0ea;--sky:#d9e6f2;--sun:#fff2c2;--h1:#f4f8fc;--h2:#e3ecf5;--cl:#f4f8fc}
+:root[data-theme=night]{--bg:#16223a;--card:#1d2a43;--sub:#26375a;--line:#30436a;--sky:#16223a;--sun:#f1e7c6;--h1:#22344f;--h2:#1a2940;--cl:transparent}
 .scene{display:none}
-:root[data-theme=color] .scene{display:block;position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:#cfe9f6}
+:root:is([data-theme=color],[data-theme=winter],[data-theme=night]) .scene{display:block;position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:var(--sky)}
 .scene>*{position:absolute}
-.scene .sun{width:110px;height:110px;border-radius:50%;background:#ffd66b;top:9vh;right:8vw}
-.scene .cl{background:#fff;border-radius:40px;height:34px}
+.scene .sun{width:110px;height:110px;border-radius:50%;background:var(--sun);top:9vh;right:8vw}
+.scene .cl{background:var(--cl);border-radius:40px;height:34px}
 .scene .hills{left:0;right:0;bottom:0;width:100%;height:24vh}
+.scene .fx{inset:0;display:none}
+:root[data-theme=night] .stars{display:block;bottom:30vh;background-image:radial-gradient(#fff 1px,transparent 1.6px),radial-gradient(#cfd8ff 1px,transparent 1.6px);background-size:97px 83px,151px 127px;background-position:0 0,40px 60px;opacity:.8}
+:root[data-theme=winter] .snow{display:block;background-image:radial-gradient(#fff 2px,transparent 2.6px),radial-gradient(#fff 1.5px,transparent 2px);background-size:70px 70px,43px 43px;animation:snow 14s linear infinite}
+@keyframes snow{to{background-position:30px 700px,-20px 430px}}
+:root[data-theme=night] .sun{box-shadow:0 0 0 14px rgba(241,231,198,.12)}
 .scene .owl{width:clamp(80px,9vw,130px);left:2vw;top:16vh}
 .scene .pecker{width:clamp(74px,8vw,115px);left:1.5vw;bottom:9vh}
 .scene .cat{width:clamp(84px,9vw,135px);right:2.5vw;bottom:5vh}
-@media(max-width:1180px){.scene .owl,.scene .pecker,.scene .cat{display:none}}:root[data-theme=dark]{color-scheme:dark}
+@media(max-width:1180px){.scene .owl,.scene .pecker,.scene .cat{display:none}}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Onest,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-weight:700;letter-spacing:-.02em;line-height:1.1;margin:0}
@@ -39,7 +46,9 @@ button{cursor:pointer;border:0;border-radius:12px;min-height:44px}
   <div class="sun"></div>
   <div class="cl" style="width:140px;top:7vh;left:22vw"></div><div class="cl" style="width:90px;top:12vh;left:30vw;height:26px"></div>
   <div class="cl" style="width:120px;top:20vh;right:22vw"></div>
-  <svg class="hills" viewBox="0 0 1200 200" preserveAspectRatio="none"><path d="M0 90 Q250 10 520 80 T1200 60 V200 H0Z" fill="#a8d98f"/><path d="M0 140 Q300 70 650 130 T1200 110 V200 H0Z" fill="#86c46f"/></svg>
+  <div class="fx stars"></div>
+  <svg class="hills" viewBox="0 0 1200 200" preserveAspectRatio="none"><path d="M0 90 Q250 10 520 80 T1200 60 V200 H0Z" style="fill:var(--h1)"/><path d="M0 140 Q300 70 650 130 T1200 110 V200 H0Z" style="fill:var(--h2)"/></svg>
+  <div class="fx snow"></div>
   <div class="owl"></div><div class="pecker"></div><div class="cat"></div>
 </div>
 
@@ -260,7 +269,9 @@ tr.me td{background:color-mix(in srgb,var(--p1) 10%,transparent)}
     <div class="seg" id="segTheme">
       <button data-v="dark"><b>Тёмный</b><span>Как ночью</span></button>
       <button data-v="light"><b>Светлый</b><span>Серый и белый</span></button>
-      <button data-v="color"><b>Цветной</b><span>Небо и наши герои</span></button>
+      <button data-v="color"><b>Летний</b><span>Небо и холмы</span></button>
+      <button data-v="winter"><b>Зимний</b><span>Снег идёт</span></button>
+      <button data-v="night"><b>Ночной</b><span>Луна и звёзды</span></button>
     </div>
   </div>
   <div>
@@ -541,7 +552,7 @@ function setTh(t){
   const h=document.documentElement;if(t){h.dataset.theme=t;store.set("theme",t)}
   const cur=h.dataset.theme||"dark";
   for(const b of $("segTheme").children)b.setAttribute("aria-pressed",b.dataset.v===cur);
-  document.querySelector('meta[name=theme-color]').content=cur==="dark"?"#141416":cur==="light"?"#f4f4f5":"#cfe9f6";
+  document.querySelector('meta[name=theme-color]').content={dark:"#141416",light:"#f4f4f5",color:"#cfe9f6",winter:"#d9e6f2",night:"#16223a"}[cur]||"#141416";
 }
 function setCoach(v){if(v)store.set("coach",v);const c=store.get("coach","on");for(const b of $("segCoach").children)b.setAttribute("aria-pressed",b.dataset.v===c)}
 $("segTheme").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setTh(b.dataset.v)});
