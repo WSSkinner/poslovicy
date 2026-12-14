@@ -190,7 +190,8 @@ main.wrap{padding-block:32px 48px}
 </style>
 <style>
 .champs h2{font-size:clamp(24px,4vw,32px);margin-bottom:6px}
-.champs .seg{margin:16px 0 18px;grid-template-columns:repeat(3,minmax(0,1fr));max-width:420px}
+.champs .seg{margin:16px 0 0;grid-template-columns:repeat(3,minmax(0,1fr));max-width:560px}
+#segBoard{margin:8px 0 18px;max-width:420px}
 .champs .seg button{text-align:center;padding:8px}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 th{font-size:13px;font-weight:600;color:var(--soft);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
@@ -208,13 +209,18 @@ tr.me td{background:color-mix(in srgb,var(--p1) 10%,transparent)}
 </style>
 <section id="champs" class="card champs hidden">
   <h2>Таблица чемпионов</h2>
-  <p class="note" style="margin:0">Режим для знатоков: 10 секунд на ответ, игра до конца. Сначала больше очков, при равенстве — быстрее среднее время.</p>
+  <p class="note" style="margin:0">Отдельная таблица для каждого вида игры и числа вопросов. Режим для знатоков: 10 секунд на ответ, игра до конца. Сначала больше очков, при равенстве — быстрее среднее время.</p>
+  <div class="seg" id="segBoardMode">
+    <button data-v="build"><b>Собери пословицу</b></button>
+    <button data-v="mean"><b>Угадай значение</b></button>
+    <button data-v="mix"><b>Вперемешку</b></button>
+  </div>
   <div class="seg" id="segBoard">
     <button data-v="5"><b>5 вопросов</b></button>
     <button data-v="10"><b>10 вопросов</b></button>
     <button data-v="20"><b>20 вопросов</b></button>
   </div>
-  <table><thead><tr><th>Место</th><th>Игрок</th><th>Очки</th><th>Ср. время</th><th>Режим</th><th>Дата</th></tr></thead><tbody id="board"></tbody></table>
+  <table><thead><tr><th>Место</th><th>Игрок</th><th>Очки</th><th>Ср. время</th><th>Игра</th><th>Дата</th></tr></thead><tbody id="board"></tbody></table>
   <p class="note" id="boardSrc" style="margin-top:14px"></p>
 </section>
 
@@ -386,19 +392,19 @@ function finish(){
   $("end").innerHTML=`<h2>${head}</h2>
    <div class="big">${G.pl.map((p,i)=>`<div class="p${i}"><b>${p.score} / ${p.n}</b>${esc(p.name)}</div>`).join("")}</div>
    ${G.pl.map(p=>p.miss.length?`<h3>${G.pl.length>1?esc(p.name)+": ":""}стоит запомнить</h3><ul class="mist">${p.miss.map(i=>`<li>${esc(full(P[i]))}<small>${esc(P[i][3])}</small></li>`).join("")}</ul>`:"").join("")}
-   ${full10?`<p class="gotrank">${saved.map(e=>`${G.pl.length>1?esc(e.name)+": ":""}${rankOf(e)} место в таблице чемпионов (${per} вопросов)`).join("<br>")}</p>`:cfg.timer!=="10"?`<p class="note">Сыграйте с таймером 10 секунд, чтобы попасть в таблицу чемпионов.</p>`:""}
+   ${full10?`<p class="gotrank">${saved.map(e=>`${G.pl.length>1?esc(e.name)+": ":""}${rankOf(e)} место в таблице «${MODES[e.mode]}», ${per} вопросов`).join("<br>")}</p>`:cfg.timer!=="10"?`<p class="note">Сыграйте с таймером 10 секунд, чтобы попасть в таблицу чемпионов.</p>`:""}
    <div class="row" style="margin-top:22px"><button class="go" id="again">Ещё раз</button><button class="go" id="toSetup" style="background:var(--sub);color:var(--ink)">Настройки</button>${full10?'<button class="go" id="toChamps" style="background:var(--sub);color:var(--ink)">Чемпионы</button>':""}</div>`;
   G=null;show("end");
   $("again").onclick=start;$("toSetup").onclick=()=>show("setup");
-  if(full10){lastIds=saved.map(e=>e.id);board=String(per);$("toChamps").onclick=()=>nav("champs")}
+  if(full10){lastIds=saved.map(e=>e.id);board=String(per);bmode=cfg.mode;$("toChamps").onclick=()=>nav("champs")}
 }
 /* таблица чемпионов: общая (db) или в этом браузере */
-let champs=[],db=null,lastIds=[],board=store.get("board","10");
+let champs=[],db=null,lastIds=[],board=store.get("board","10"),bmode=store.get("bmode","build");
 try{champs=JSON.parse(store.get("champs","[]"))||[]}catch(e){champs=[]}
-const MODES={build:"Собери",mean:"Значение",mix:"Вперемешку"};
+const MODES={build:"Собери пословицу",mean:"Угадай значение",mix:"Вперемешку"};
 const cmp=(a,b)=>b.score-a.score||a.ms-b.ms||a.at-b.at;
-function rows(n){return champs.filter(e=>e&&e.n===+n).sort(cmp)}
-function rankOf(e){return rows(e.n).findIndex(x=>x.id===e.id)+1}
+function rows(n,m){return champs.filter(e=>e&&e.n===+n&&e.mode===m).sort(cmp)}
+function rankOf(e){return rows(e.n,e.mode).findIndex(x=>x.id===e.id)+1}
 function saveChamp(e){
   e.id=Date.now().toString(36)+Math.random().toString(36).slice(2,7);
   champs.push(e);
@@ -408,13 +414,15 @@ function saveChamp(e){
 }
 function renderBoard(){
   for(const b of $("segBoard").children)b.setAttribute("aria-pressed",b.dataset.v===board);
-  const list=rows(board).slice(0,20);
+  for(const b of $("segBoardMode").children)b.setAttribute("aria-pressed",b.dataset.v===bmode);
+  const list=rows(board,bmode).slice(0,20);
   $("board").innerHTML=list.length?list.map((e,i)=>{
     const d=new Date(e.at);
-    return `<tr class="${i<3?"t"+(i+1):""}${lastIds.includes(e.id)?" me":""}"><td class="pos"><span class="rk">${i+1}</span></td><td>${esc(e.name)}</td><td>${+e.score} / ${+e.n}</td><td>${(e.ms/1000).toFixed(1).replace(".",",")} с</td><td>${esc(MODES[e.mode]||"")}${e.duel?" · дуэль":""}</td><td>${d.toLocaleDateString("ru-RU")}</td></tr>`}).join("")
-   :`<tr><td colspan="6" class="empty">Пока пусто. Сыграйте ${board} вопросов с таймером 10 секунд — и станете первым.</td></tr>`;
+    return `<tr class="${i<3?"t"+(i+1):""}${lastIds.includes(e.id)?" me":""}"><td class="pos"><span class="rk">${i+1}</span></td><td>${esc(e.name)}</td><td>${+e.score} / ${+e.n}</td><td>${(e.ms/1000).toFixed(1).replace(".",",")} с</td><td>${e.duel?"Дуэль":"Один"}</td><td>${d.toLocaleDateString("ru-RU")}</td></tr>`}).join("")
+   :`<tr><td colspan="6" class="empty">Пока пусто. Сыграйте «${MODES[bmode]}» на ${board} вопросов с таймером 10 секунд — и станете первым.</td></tr>`;
   $("boardSrc").textContent=db?"Таблица общая для всех игроков.":"Результаты хранятся в этом браузере.";
 }
+$("segBoardMode").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;bmode=b.dataset.v;store.set("bmode",bmode);renderBoard()});
 $("segBoard").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;board=b.dataset.v;store.set("board",board);renderBoard()});
 /* Общая таблица в Supabase. Пустые значения — таблица хранится только в этом браузере. */
 const SB_URL="https://nnwxyqlbsosnnmwdbzgz.supabase.co",SB_KEY="sb_publishable_YrEGu04R--B8HDm4hKnZ8g_ZFyftvSe";
