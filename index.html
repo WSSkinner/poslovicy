@@ -2,7 +2,7 @@
 <html lang="ru" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<script>try{var t=localStorage.getItem("posl_theme");if(t==="light")document.documentElement.dataset.theme="light"}catch(e){}</script>
+<script>try{var t=localStorage.getItem("posl_theme");if(t==="light"||t==="color")document.documentElement.dataset.theme=t}catch(e){}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#141416">
 <title>Пословицы с продолжением</title>
@@ -11,7 +11,18 @@
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f4f4f5,#141416);--card:light-dark(#fff,#1e1e21);--sub:light-dark(#f4f4f5,#26262a);--ink:light-dark(#18181b,#f4f4f5);--soft:light-dark(#71717a,#a1a1aa);--line:light-dark(#e4e4e7,#323238);--strong:light-dark(#18181b,#f4f4f5);--on:light-dark(#fff,#18181b);--p0:light-dark(#3f3f46,#d4d4d8);--p1:light-dark(#e5484d,#ff6369);--ok:light-dark(#16a34a,#4ade80);--bad:light-dark(#dc2626,#f87171)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-theme=light],:root[data-theme=color]{color-scheme:light}
+:root[data-theme=color]{--bg:#cfe9f6;--sub:#eef5f9;--line:#d6e4ec}
+.scene{display:none}
+:root[data-theme=color] .scene{display:block;position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:#cfe9f6}
+.scene>*{position:absolute}
+.scene .sun{width:110px;height:110px;border-radius:50%;background:#ffd66b;top:9vh;right:8vw}
+.scene .cl{background:#fff;border-radius:40px;height:34px}
+.scene .hills{left:0;right:0;bottom:0;width:100%;height:24vh}
+.scene .owl{width:clamp(80px,9vw,130px);left:2vw;top:16vh}
+.scene .pecker{width:clamp(74px,8vw,115px);left:1.5vw;bottom:9vh}
+.scene .cat{width:clamp(84px,9vw,135px);right:2.5vw;bottom:5vh}
+@media(max-width:1180px){.scene .owl,.scene .pecker,.scene .cat{display:none}}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Onest,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-weight:700;letter-spacing:-.02em;line-height:1.1;margin:0}
@@ -24,6 +35,13 @@ button{cursor:pointer;border:0;border-radius:12px;min-height:44px}
 </style>
 </head>
 <body>
+<div class="scene" aria-hidden="true">
+  <div class="sun"></div>
+  <div class="cl" style="width:140px;top:7vh;left:22vw"></div><div class="cl" style="width:90px;top:12vh;left:30vw;height:26px"></div>
+  <div class="cl" style="width:120px;top:20vh;right:22vw"></div>
+  <svg class="hills" viewBox="0 0 1200 200" preserveAspectRatio="none"><path d="M0 90 Q250 10 520 80 T1200 60 V200 H0Z" fill="#a8d98f"/><path d="M0 140 Q300 70 650 130 T1200 110 V200 H0Z" fill="#86c46f"/></svg>
+  <div class="owl"></div><div class="pecker"></div><div class="cat"></div>
+</div>
 
 <style>
 header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
@@ -33,7 +51,8 @@ header p{margin:2px 0 0;color:var(--soft);font-size:14px}
 .nav{display:flex;padding:4px;gap:4px;background:var(--sub);border:1px solid var(--line);border-radius:14px}
 .nav button{background:none;padding:0 14px;min-height:38px;border-radius:10px;color:var(--soft);font-weight:500}
 @media(max-width:600px){header p{display:none}header .wrap{padding-block:10px;gap:8px}header h1{font-size:19px}header .row{flex-wrap:nowrap;width:100%}.nav{flex:1}.nav button{flex:1 1 auto;padding:0 4px;font-size:13px;white-space:nowrap}.nav{min-width:0}.themebtn{flex:none}}
-.themebtn{width:44px;background:var(--sub);border:1px solid var(--line);font-size:18px;color:var(--ink)}
+.themebtn{width:44px;background:var(--sub);border:1px solid var(--line);color:var(--ink);display:grid;place-items:center}
+.themebtn[aria-pressed=true]{background:var(--strong);color:var(--on)}
 .nav button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 </style>
 <header>
@@ -43,7 +62,7 @@ header p{margin:2px 0 0;color:var(--soft);font-size:14px}
       <p>«Дело мастера боится…» — а что дальше?</p>
     </div>
     <div class="row" style="gap:8px">
-    <button id="theme" class="themebtn" aria-label="Переключить тему"></button>
+    <button id="gear" class="themebtn" aria-label="Настройки" title="Настройки"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     <div class="nav">
       <button id="navGame" aria-pressed="true">Игра</button>
       <button id="navChamps" aria-pressed="false">Чемпионы</button>
@@ -234,6 +253,26 @@ tr.me td{background:color-mix(in srgb,var(--p1) 10%,transparent)}
   <p class="note" id="boardSrc" style="margin-top:14px"></p>
 </section>
 
+<section id="settings" class="card setup hidden">
+  <h2>Настройки</h2>
+  <div>
+    <span class="lbl">Фон</span>
+    <div class="seg" id="segTheme">
+      <button data-v="dark"><b>Тёмный</b><span>Как ночью</span></button>
+      <button data-v="light"><b>Светлый</b><span>Серый и белый</span></button>
+      <button data-v="color"><b>Цветной</b><span>Небо и наши герои</span></button>
+    </div>
+  </div>
+  <div>
+    <span class="lbl">Персонажи в конце игры</span>
+    <div class="seg" id="segCoach">
+      <button data-v="on"><b>Показывать</b><span>Сова, дятел или кот дадут совет</span></button>
+      <button data-v="off"><b>Не показывать</b><span>Только итоги</span></button>
+    </div>
+  </div>
+  <div class="row"><button class="go" id="setDone">Готово</button></div>
+</section>
+
 <section id="list" class="card list hidden">
   <h2>Все пословицы</h2>
   <input id="search" type="search" placeholder="Поиск по словам…" aria-label="Поиск пословицы">
@@ -336,7 +375,7 @@ function upd(){
 seg("segMode","mode");seg("segPlayers","players");seg("segRounds","rounds");seg("segTimer","timer");
 
 let G=null,tick=null;
-function show(id){for(const s of["setup","game","end","list","champs"])$(s).classList.toggle("hidden",s!==id)}
+function show(id){$("gear").setAttribute("aria-pressed",id==="settings");for(const s of["setup","game","end","list","champs","settings"])$(s).classList.toggle("hidden",s!==id)}
 function makeQ(i){
   const p=P[i],type=cfg.mode==="mix"?(Math.random()<.5?"build":"mean"):cfg.mode,k=type==="build"?1:3;
   const others=shuf(P.filter((x,j)=>j!==i&&x[k]!==p[k])).slice(0,3).map(x=>x[k]);
@@ -481,6 +520,7 @@ function tipFor(c,p){
     .replace("{t}",t+" "+plur(t,"раз","раза","раз")).replace("{s}",sec.toFixed(1).replace(".",",")+" с");
 }
 function coach(){
+  if(store.get("coach","on")==="off")return "";
   const c=Math.random()*3|0,many=G.pl.length>1;
   return `<div class="coach">${CH[c]}<div class="bubble">${G.pl.map(p=>`<p>${many?`<em>${esc(p.name)}:</em> `:""}${esc(tipFor(c,p))}</p>`).join("")}</div></div>`;
 }
@@ -497,8 +537,20 @@ function nav(v){
   $("navGame").setAttribute("aria-pressed",v==="game");$("navList").setAttribute("aria-pressed",v==="list");$("navChamps").setAttribute("aria-pressed",v==="champs");
   if(v==="list"){renderList();show("list")}else if(v==="champs"){renderBoard();sbLoad();show("champs")}else show(G?"game":"setup");
 }
-const thb=$("theme"),setTh=()=>{const d=document.documentElement.dataset.theme!=="light";thb.textContent=d?"☀":"☾";thb.title=d?"Светлая тема":"Тёмная тема"};
-thb.onclick=()=>{const h=document.documentElement;h.dataset.theme=h.dataset.theme==="light"?"dark":"light";store.set("theme",h.dataset.theme);setTh()};setTh();
+function setTh(t){
+  const h=document.documentElement;if(t){h.dataset.theme=t;store.set("theme",t)}
+  const cur=h.dataset.theme||"dark";
+  for(const b of $("segTheme").children)b.setAttribute("aria-pressed",b.dataset.v===cur);
+  document.querySelector('meta[name=theme-color]').content=cur==="dark"?"#141416":cur==="light"?"#f4f4f5":"#cfe9f6";
+}
+function setCoach(v){if(v)store.set("coach",v);const c=store.get("coach","on");for(const b of $("segCoach").children)b.setAttribute("aria-pressed",b.dataset.v===c)}
+$("segTheme").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setTh(b.dataset.v)});
+$("segCoach").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setCoach(b.dataset.v)});
+let backTo="setup";
+$("gear").onclick=()=>{if($("settings").classList.contains("hidden")){backTo=["game","end","list","champs"].find(x=>!$(x).classList.contains("hidden"))||"setup";for(const n of["navGame","navList","navChamps"])$(n).setAttribute("aria-pressed",false);show("settings")}else $("setDone").click()};
+$("setDone").onclick=()=>{nav(backTo==="list"?"list":backTo==="champs"?"champs":"game");if(backTo==="end")show("end")};
+{const sc=document.querySelector(".scene");sc.querySelector(".owl").innerHTML=CH[0];sc.querySelector(".pecker").innerHTML=CH[1];sc.querySelector(".cat").innerHTML=CH[2];}
+setTh();setCoach();
 $("navGame").onclick=()=>nav("game");$("navList").onclick=()=>nav("list");$("navChamps").onclick=()=>nav("champs");
 document.addEventListener("keydown",e=>{
   if($("game").classList.contains("hidden")||e.target.tagName==="INPUT")return;
