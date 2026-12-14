@@ -29,10 +29,7 @@
 :root[data-theme=winter] .tree .crown{display:none}
 :root[data-theme=winter] .tree .snowcap,:root[data-theme=autumn] .tree .fallen{display:inline}
 :root[data-theme=night] .sun{box-shadow:0 0 0 14px rgba(241,231,198,.12)}
-.scene .owl{width:clamp(80px,9vw,130px);left:2vw;top:16vh}
-.scene .pecker{width:clamp(74px,8vw,115px);left:1.5vw;bottom:9vh}
-.scene .cat{width:clamp(84px,9vw,135px);right:2.5vw;bottom:5vh}
-@media(max-width:1180px){.scene .owl,.scene .pecker,.scene .cat,.scene .tree{display:none}}
+@media(max-width:1180px){.scene .tree{display:none}}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Onest,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-weight:700;letter-spacing:-.02em;line-height:1.1;margin:0}
@@ -52,7 +49,6 @@ button{cursor:pointer;border:0;border-radius:12px;min-height:44px}
   <svg class="hills" viewBox="0 0 1200 200" preserveAspectRatio="none"><path d="M0 90 Q250 10 520 80 T1200 60 V200 H0Z" style="fill:var(--h1)"/><path d="M0 140 Q300 70 650 130 T1200 110 V200 H0Z" style="fill:var(--h2)"/></svg>
   <canvas class="fxc"></canvas>
   <svg class="tree" viewBox="0 0 240 360"><g style="fill:var(--trunk)"><path d="M100 360 L110 210 Q113 175 117 150 L125 150 Q129 180 132 215 L142 360Z"/></g><g fill="none" style="stroke:var(--trunk)" stroke-linecap="round"><path d="M117 215 Q88 190 56 178" stroke-width="9"/><path d="M127 195 Q162 168 196 156" stroke-width="9"/><path d="M119 165 Q106 125 90 98" stroke-width="7"/><path d="M123 162 Q142 122 154 92" stroke-width="7"/><path d="M121 152 L121 70" stroke-width="6"/><path d="M72 184 Q60 160 48 150 M180 162 Q196 140 206 128" stroke-width="5"/></g><g class="crown"><circle cx="120" cy="112" r="70" style="fill:var(--cr1)"/><circle cx="68" cy="152" r="50" style="fill:var(--cr2)"/><circle cx="172" cy="142" r="55" style="fill:var(--cr2)"/><circle cx="88" cy="80" r="45" style="fill:var(--cr2)"/><circle cx="152" cy="76" r="48" style="fill:var(--cr1)"/><circle cx="120" cy="56" r="44" style="fill:var(--cr1)"/><circle cx="56" cy="110" r="38" style="fill:var(--cr1)"/><circle cx="188" cy="102" r="40" style="fill:var(--cr1)"/><circle cx="118" cy="160" r="46" style="fill:var(--cr2)"/></g><g class="snowcap" fill="#fff"><ellipse cx="64" cy="176" rx="16" ry="5"/><ellipse cx="186" cy="155" rx="16" ry="5"/><ellipse cx="96" cy="100" rx="10" ry="4"/><ellipse cx="150" cy="94" rx="10" ry="4"/><ellipse cx="121" cy="68" rx="7" ry="4"/><ellipse cx="50" cy="148" rx="7" ry="3"/><ellipse cx="204" cy="126" rx="7" ry="3"/><ellipse cx="121" cy="356" rx="60" ry="10"/></g><g class="fallen"><ellipse cx="80" cy="354" rx="9" ry="4" fill="#d9622b"/><ellipse cx="150" cy="356" rx="10" ry="4" fill="#f0a23a"/><ellipse cx="176" cy="352" rx="8" ry="3" fill="#e5484d"/><ellipse cx="62" cy="357" rx="8" ry="3" fill="#f0a23a"/></g></svg>
-  <div class="owl"></div><div class="pecker"></div><div class="cat"></div>
 </div>
 
 <style>
@@ -564,7 +560,6 @@ $("segCoach").addEventListener("click",e=>{const b=e.target.closest("button");if
 let backTo="setup";
 $("gear").onclick=()=>{if($("settings").classList.contains("hidden")){backTo=["game","end","list","champs"].find(x=>!$(x).classList.contains("hidden"))||"setup";for(const n of["navGame","navList","navChamps"])$(n).setAttribute("aria-pressed",false);show("settings")}else $("setDone").click()};
 $("setDone").onclick=()=>{nav(backTo==="list"?"list":backTo==="champs"?"champs":"game");if(backTo==="end")show("end")};
-{const sc=document.querySelector(".scene");sc.querySelector(".owl").innerHTML=CH[0];sc.querySelector(".pecker").innerHTML=CH[1];sc.querySelector(".cat").innerHTML=CH[2];}
 setTh();setCoach();
 /* живые фоны: снег, звёзды и светлячки, бабочки, листопад */
 {
