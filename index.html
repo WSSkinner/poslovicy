@@ -32,6 +32,7 @@ header h1{font-size:clamp(20px,3.4vw,26px);font-weight:800}
 header p{margin:2px 0 0;color:var(--soft);font-size:14px}
 .nav{display:flex;padding:4px;gap:4px;background:var(--sub);border:1px solid var(--line);border-radius:14px}
 .nav button{background:none;padding:0 14px;min-height:38px;border-radius:10px;color:var(--soft);font-weight:500}
+@media(max-width:600px){header p{display:none}header .wrap{padding-block:10px;gap:8px}header h1{font-size:19px}header .row{flex-wrap:nowrap;width:100%}.nav{flex:1}.nav button{flex:1 1 auto;padding:0 4px;font-size:13px;white-space:nowrap}.nav{min-width:0}.themebtn{flex:none}}
 .themebtn{width:44px;background:var(--sub);border:1px solid var(--line);font-size:18px;color:var(--ink)}
 .nav button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 </style>
@@ -175,6 +176,15 @@ main.wrap{padding-block:32px 48px}
 .mist{margin:8px 0 0;padding-left:20px}
 .mist li{margin:8px 0}
 .mist small{color:var(--soft);display:block;font-size:14px}
+.coach{display:flex;gap:18px;align-items:flex-end;margin:18px 0 6px}
+.coach svg{width:130px;height:auto;flex:none;animation:hop .7s cubic-bezier(.3,1.5,.5,1) both}
+.bubble{position:relative;flex:1;background:var(--sub);border-radius:18px;padding:14px 18px;margin-bottom:30px;animation:fade .4s .45s both}
+.bubble::before{content:"";position:absolute;left:-9px;bottom:18px;border:10px solid transparent;border-right-color:var(--sub);border-left:0}
+.bubble p{margin:0}.bubble p+p{margin-top:8px}
+.bubble em{font-style:normal;color:var(--soft)}
+@keyframes hop{from{transform:translateY(40px) scale(.8);opacity:0}to{transform:none;opacity:1}}
+@keyframes fade{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+@media(max-width:600px){.coach svg{width:92px}.bubble{font-size:15px}}
 </style>
 <section id="end" class="card end hidden"></section>
 
@@ -338,7 +348,7 @@ function start(){
   store.set("n1",$("n1").value);store.set("n2",$("n2").value);
   const names=[$("n1").value.trim()||(n===2?"Игрок 1":"Вы"),$("n2").value.trim()||"Игрок 2"].slice(0,n);
   let order=[];while(order.length<n*r)order=order.concat(shuf(P.map((_,i)=>i)));
-  G={pl:names.map(name=>({name,score:0,n:0,ms:0,miss:[]})),qs:order.slice(0,n*r).map(makeQ),k:0,done:false};
+  G={pl:names.map(name=>({name,score:0,n:0,ms:0,miss:[],log:[]})),qs:order.slice(0,n*r).map(makeQ),k:0,done:false};
   show("game");ask();
 }
 function cur(){return G.pl[G.k%G.pl.length]}
@@ -367,7 +377,7 @@ function startTimer(){
 function answer(j){
   if(G.done)return;G.done=true;clearInterval(tick);
   const q=G.qs[G.k],p=P[q.i],ok=j===q.ans,pl=cur();
-  pl.n++;pl.ms+=Math.min(Date.now()-G.t0,(+cfg.timer||999)*1000);if(ok)pl.score++;else pl.miss.push(q.i);
+  pl.log.push({t:q.type,ok,to:j<0});pl.n++;pl.ms+=Math.min(Date.now()-G.t0,(+cfg.timer||999)*1000);if(ok)pl.score++;else pl.miss.push(q.i);
   [...$("opts").children].forEach((b,x)=>{b.disabled=true;if(x===q.ans)b.classList.add("right");else if(x===j)b.classList.add("wrong")});
   renderScore();
   $("res").innerHTML=`<h3 style="color:${ok?"var(--ok)":"var(--bad)"}">${ok?"Верно!":j<0?"Время вышло":"Не угадали"}</h3>
@@ -389,12 +399,12 @@ function finish(){
   let head;
   if(G.pl.length===1){const s=G.pl[0].score,r=s/Math.max(1,G.pl[0].n);head=r===1?"Без единой ошибки!":r>=.7?"Отличный результат!":r>=.4?"Неплохо!":"Есть что повторить";}
   else{const[a,b]=G.pl;head=a.score===b.score?"Ничья!":"Победа: "+esc((a.score>b.score?a:b).name);}
-  $("end").innerHTML=`<h2>${head}</h2>
+  $("end").innerHTML=`<h2>${head}</h2>${coach()}
    <div class="big">${G.pl.map((p,i)=>`<div class="p${i}"><b>${p.score} / ${p.n}</b>${esc(p.name)}</div>`).join("")}</div>
    ${G.pl.map(p=>p.miss.length?`<h3>${G.pl.length>1?esc(p.name)+": ":""}стоит запомнить</h3><ul class="mist">${p.miss.map(i=>`<li>${esc(full(P[i]))}<small>${esc(P[i][3])}</small></li>`).join("")}</ul>`:"").join("")}
    ${full10?`<p class="gotrank">${saved.map(e=>`${G.pl.length>1?esc(e.name)+": ":""}${rankOf(e)} место в таблице «${MODES[e.mode]}», ${per} вопросов`).join("<br>")}</p>`:cfg.timer!=="10"?`<p class="note">Сыграйте с таймером 10 секунд, чтобы попасть в таблицу чемпионов.</p>`:""}
    <div class="row" style="margin-top:22px"><button class="go" id="again">Ещё раз</button><button class="go" id="toSetup" style="background:var(--sub);color:var(--ink)">Настройки</button>${full10?'<button class="go" id="toChamps" style="background:var(--sub);color:var(--ink)">Чемпионы</button>':""}</div>`;
-  G=null;show("end");
+  G=null;show("end");window.scrollTo(0,0);
   $("again").onclick=start;$("toSetup").onclick=()=>show("setup");
   if(full10){lastIds=saved.map(e=>e.id);board=String(per);bmode=cfg.mode;$("toChamps").onclick=()=>nav("champs")}
 }
@@ -439,6 +449,41 @@ async function sbLoad(){
   }catch(e){db=null;renderBoard()}
 }
 sbLoad();
+const CH=[
+'<svg viewBox="40 40 160 185" aria-hidden="true"><rect x="52" y="210" width="136" height="7" rx="3" fill="#8b6a4a"/><ellipse cx="66" cy="150" rx="14" ry="36" fill="#646a73"/><ellipse cx="174" cy="150" rx="14" ry="36" fill="#646a73"/><ellipse cx="120" cy="142" rx="56" ry="70" fill="#7c828c"/><polygon points="74,90 80,52 100,80" fill="#7c828c"/><polygon points="166,90 160,52 140,80" fill="#7c828c"/><ellipse cx="120" cy="164" rx="34" ry="42" fill="#d4d7dc"/><path d="M104 160 q6 6 12 0 M124 160 q6 6 12 0 M112 178 q6 6 12 0 M108 194 q6 6 12 0 M124 194 q6 6 12 0" fill="none" stroke="#9aa0a8" stroke-width="2" stroke-linecap="round"/><circle cx="98" cy="118" r="20" fill="#fff"/><circle cx="142" cy="118" r="20" fill="#fff"/><circle cx="98" cy="118" r="22" fill="none" stroke="#1f2328" stroke-width="2.5"/><circle cx="142" cy="118" r="22" fill="none" stroke="#1f2328" stroke-width="2.5"/><path d="M114 116 q6 -5 12 0" fill="none" stroke="#1f2328" stroke-width="2.5"/><circle cx="101" cy="121" r="9" fill="#1f2328"/><circle cx="139" cy="121" r="9" fill="#1f2328"/><circle cx="104" cy="117" r="3" fill="#fff"/><circle cx="142" cy="117" r="3" fill="#fff"/><polygon points="112,138 128,138 120,152" fill="#f2a33a"/><path d="M104 206 v8 M110 206 v8 M130 206 v8 M136 206 v8" stroke="#f2a33a" stroke-width="4" stroke-linecap="round"/></svg>',
+'<svg viewBox="272 30 150 210" aria-hidden="true"><rect x="280" y="36" width="20" height="196" rx="4" fill="#8b6a4a"/><path d="M284 70 h10 M286 120 h8 M284 180 h12" stroke="#6e5238" stroke-width="2" stroke-linecap="round"/><polygon points="316,196 300,236 334,206" fill="#2b2f36"/><ellipse cx="336" cy="150" rx="38" ry="58" fill="#3a3f47"/><ellipse cx="350" cy="160" rx="20" ry="40" fill="#f1f2f4"/><ellipse cx="326" cy="148" rx="18" ry="40" fill="#2b2f36"/><circle cx="320" cy="130" r="3" fill="#f1f2f4"/><circle cx="330" cy="146" r="3" fill="#f1f2f4"/><circle cx="320" cy="162" r="3" fill="#f1f2f4"/><circle cx="330" cy="178" r="3" fill="#f1f2f4"/><circle cx="344" cy="92" r="32" fill="#3a3f47"/><path d="M314 84 a30 26 0 0 1 58 -6 l-4 6 z" fill="#e5484d"/><ellipse cx="354" cy="104" rx="15" ry="9" fill="#f1f2f4"/><circle cx="356" cy="88" r="6" fill="#fff"/><circle cx="358" cy="88" r="3" fill="#1f2328"/><polygon points="372,90 414,97 372,103" fill="#c9a227"/><path d="M334 206 v10 M344 206 v10" stroke="#c9a227" stroke-width="4" stroke-linecap="round"/></svg>',
+'<svg viewBox="498 40 160 185" aria-hidden="true"><path d="M606 196 q40 -10 30 -62" fill="none" stroke="#e8954a" stroke-width="12" stroke-linecap="round"/><ellipse cx="560" cy="170" rx="52" ry="48" fill="#e8954a"/><ellipse cx="560" cy="182" rx="28" ry="30" fill="#f6d2ad"/><polygon points="522,88 528,50 554,74" fill="#e8954a"/><polygon points="598,88 592,50 566,74" fill="#e8954a"/><polygon points="530,80 532,62 546,74" fill="#f6c6a8"/><polygon points="590,80 588,62 574,74" fill="#f6c6a8"/><circle cx="560" cy="108" r="44" fill="#e8954a"/><path d="M552 70 v12 M560 68 v14 M568 70 v12" stroke="#c8702c" stroke-width="4" stroke-linecap="round"/><path d="M520 150 q-4 10 4 18 M600 150 q4 10 -4 18" fill="none" stroke="#c8702c" stroke-width="4" stroke-linecap="round"/><ellipse cx="544" cy="104" rx="7" ry="9" fill="#2b2f36"/><ellipse cx="576" cy="104" rx="7" ry="9" fill="#2b2f36"/><circle cx="546" cy="101" r="2.5" fill="#fff"/><circle cx="578" cy="101" r="2.5" fill="#fff"/><polygon points="554,120 566,120 560,127" fill="#d9576a"/><path d="M560 127 q-6 8 -12 2 M560 127 q6 8 12 2" fill="none" stroke="#5a4636" stroke-width="2" stroke-linecap="round"/><path d="M530 122 h-22 M530 128 l-20 5 M590 122 h22 M590 128 l20 5" stroke="#5a4636" stroke-width="1.5" stroke-linecap="round"/><ellipse cx="540" cy="214" rx="15" ry="8" fill="#f2b27a"/><ellipse cx="580" cy="214" rx="15" ry="8" fill="#f2b27a"/></svg>'];
+const TIPS=[{
+perfect:"Ух! {p} из {n}, ни одной ошибки. Мудрость при тебе — попробуй больше вопросов или таймер построже.",
+time:"Ух… Время вышло {t}. Не засиживайся над каждым вопросом: первая мысль часто самая верная.",
+slow:"Ответы верные, но неспешные — в среднем {s} на вопрос. Знакомые пословицы бери сразу, думай над трудными.",
+build:"Продолжения путаются — ошибок: {b}. Прочитай пословицы целиком вслух, так концы запоминаются лучше.",
+mean:"Смысл ускользает — ошибок: {m}. Думай, о чём пословица целиком, а не только о её начале.",
+ok:"{p} из {n}. Неплохо! Перечитай ошибки ниже — утро вечера мудренее, завтра будет лучше."},{
+perfect:"Тук-тук! {p} из {n}! Чисто сработано. Теперь попробуй 20 вопросов!",
+time:"Тук-тук! Время вышло {t}. Не жди идеального ответа — выбирай смелее!",
+slow:"Тук! Отвечаешь верно, но {s} на вопрос — это долго. Быстрее: тук — и дальше!",
+build:"Тук! Концы пословиц хромают — ошибок: {b}. Повторяй их как стук: начало — конец, начало — конец!",
+mean:"Тук-тук! Со смыслом промахов: {m}. Представь, в какой ситуации так говорят, — и ответ найдётся.",
+ok:"Тук! {p} из {n}. Разбери ошибки ниже — и снова в бой!"},{
+perfect:"Мур… {p} из {n}. Даже придраться не к чему. Ладно, заслужил сметану.",
+time:"Время вышло {t}, а ты всё думал. Я тоже люблю подремать, но не во время игры. Мур.",
+slow:"Мур, неспешно играешь: {s} на вопрос. Сметану ешь быстрее, а тут зеваешь.",
+build:"Начала знаешь, концы теряешь — ошибок: {b}. Загляни во «Все пословицы», там всё целиком.",
+mean:"Значения путаешь — ошибок: {m}. Слушай, что пословица говорит, а не только как звучит. Мур.",
+ok:"{p} из {n}. Неплохо, но до сметаны ещё далеко. Повтори ошибки ниже."}];
+const plur=(n,a,b,c)=>{const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c};
+function tipFor(c,p){
+  const n=p.n||1,b=p.log.filter(x=>!x.ok&&!x.to&&x.t==="build").length,m=p.log.filter(x=>!x.ok&&!x.to&&x.t==="mean").length,
+    t=p.log.filter(x=>x.to).length,sec=p.ms/n/1000,slowLim=+cfg.timer?(+cfg.timer)*.6:12;
+  const key=p.score===p.n?"perfect":t>=2?"time":p.score/n>=.8&&sec>slowLim?"slow":b>m?"build":m>b?"mean":"ok";
+  return TIPS[c][key].replace(/\{p\}/g,p.score).replace(/\{n\}/g,p.n).replace("{b}",b).replace("{m}",m)
+    .replace("{t}",t+" "+plur(t,"раз","раза","раз")).replace("{s}",sec.toFixed(1).replace(".",",")+" с");
+}
+function coach(){
+  const c=Math.random()*3|0,many=G.pl.length>1;
+  return `<div class="coach">${CH[c]}<div class="bubble">${G.pl.map(p=>`<p>${many?`<em>${esc(p.name)}:</em> `:""}${esc(tipFor(c,p))}</p>`).join("")}</div></div>`;
+}
 function renderList(){
   const s=$("search").value.trim().toLowerCase();
   $("items").innerHTML=P.filter(p=>!s||p.join(" ").toLowerCase().includes(s)).map(p=>`<details><summary>${esc(p[0])} <b>— ${esc(p[1])}</b></summary><p><span>Начало:</span> ${esc(p[2])}.</p><p><span>Целиком:</span> ${esc(p[3])}.</p></details>`).join("")||'<p class="note">Ничего не нашлось.</p>';
